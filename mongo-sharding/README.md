@@ -1,35 +1,74 @@
-# pymongo-api
+# mongo-sharding  
+
+Проект поднимает шардированный кластер MongoDB через Docker Compose: 
+- конфиг-сервер (configSrv), 
+- роутер mongos (mongos_router), 
+- два шарда (shard1, shard2),
+- приложение pymongo_api
 
 ## Как запустить
 
 Запускаем mongodb и приложение
 
 ```shell
-docker compose up -d
+docker compose up -d --build
+docker compose ps
 ```
 
-Заполняем mongodb данными
+## Инициализация шардирования 
 
 ```shell
-./scripts/mongo-init.sh
+docker compose exec -it configSrv mongosh --port 27017
+
+rs.initiate(
+  {
+    _id: "config_server",
+    configsvr: true,
+    members: [ { _id: 0, host: "configSrv:27017" } ]
+  }
+)
+```
+
+## Регистрация шардов и шардирование коллекции
+
+```shell
+docker compose exec -it mongos_router mongosh --port 27020
+
+sh.addShard("shard1/shard1:27018")
+sh.addShard("shard2/shard2:27019")
+sh.enableSharding("somedb")
+sh.shardCollection("somedb.helloDoc", { name: "hashed" })
+
+sh.status()
+```
+
+## Вставка данных
+
+```shell
+use somedb
+for(var i = 0; i < 1000; i++) db.helloDoc.insertOne({age:i, name:"ly"+i})
 ```
 
 ## Как проверить
-
-### Если вы запускаете проект на локальной машине
-
-Откройте в браузере http://localhost:8080
-
-### Если вы запускаете проект на предоставленной виртуальной машине
-
-Узнать белый ip виртуальной машины
-
+### Общее число документов 
 ```shell
-curl --silent http://ifconfig.me
+db.helloDoc.countDocuments()
 ```
 
-Откройте в браузере http://<ip виртуальной машины>:8080
+### Проверка конкретного документа 
+```shell
+db.helloDoc.countDocuments({name: "ly15"})
+```
 
-## Доступные эндпоинты
+### Распределение по шардам
+```shell
+docker compose exec -it shard1 mongosh --port 27018
 
-Список доступных эндпоинтов, swagger http://<ip виртуальной машины>:8080/docs
+use somedb
+db.helloDoc.countDocuments()
+
+docker compose exec -it shard2 mongosh --port 27019
+
+use somedb
+db.helloDoc.countDocuments()
+```
