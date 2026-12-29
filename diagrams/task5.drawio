@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/24.6.4 Chrome/124.0.6367.207 Electron/30.0.6 Safari/537.36">
   <diagram name="Page-1" id="-H_mtQnk-PTXWXPvYvuk">
-    <mxGraphModel dx="6211" dy="2736" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel dx="4190" dy="1309" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -243,15 +243,20 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="H7oMXvF1PKYuFuPnCsls-23" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;verticalAlign=bottom;fillColor=#9AC7BF;" value="Пользователи&lt;div&gt;(остальные)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="137.5" width="100" x="-1600" y="860" as="geometry" />
+          <mxGeometry height="137.5" width="100" x="-2200" y="422.5" as="geometry" />
         </mxCell>
         <mxCell id="H7oMXvF1PKYuFuPnCsls-24" parent="1" style="shape=mermaidPerson;perimeter=mermaidPersonPerimeter;whiteSpace=wrap;html=1;" value="" vertex="1">
-          <mxGeometry height="80" width="80" x="-1590" y="880" as="geometry" />
+          <mxGeometry height="80" width="80" x="-2190" y="442.5" as="geometry" />
         </mxCell>
-        <mxCell id="H7oMXvF1PKYuFuPnCsls-25" edge="1" parent="1" source="H7oMXvF1PKYuFuPnCsls-23" style="endArrow=classic;html=1;rounded=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;curved=1;" target="H7oMXvF1PKYuFuPnCsls-1" value="">
+        <mxCell id="H7oMXvF1PKYuFuPnCsls-25" edge="1" parent="1" source="H7oMXvF1PKYuFuPnCsls-23" style="endArrow=classic;html=1;rounded=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;curved=1;" target="PVLiLZPpXAe43ZwPXNBv-16" value="">
           <mxGeometry height="50" relative="1" width="50" as="geometry">
             <mxPoint x="-330" y="700" as="sourcePoint" />
-            <mxPoint x="-534.2105263157896" y="790.0000000000002" as="targetPoint" />
+            <mxPoint x="-1150" y="920" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w36YYSiRPZHhnKW0-z49-1" connectable="0" parent="H7oMXvF1PKYuFuPnCsls-25" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Запрос к ближайшему CDN" vertex="1">
+          <mxGeometry relative="1" x="-0.3092" y="5" as="geometry">
+            <mxPoint x="-1" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="PVLiLZPpXAe43ZwPXNBv-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;verticalAlign=bottom;labelPosition=center;verticalLabelPosition=top;align=center;labelPerimeter=1;multiple=0;dashed=1;dashPattern=8 8;fontSize=20;" value="Регион 1" vertex="1">
@@ -338,6 +343,17 @@
         <mxCell id="PVLiLZPpXAe43ZwPXNBv-25" connectable="0" parent="PVLiLZPpXAe43ZwPXNBv-24" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Если нет кешированных данных, запрашивает у основного сервера" vertex="1">
           <mxGeometry relative="1" x="-0.0735" y="3" as="geometry">
             <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w36YYSiRPZHhnKW0-z49-2" edge="1" parent="1" source="H7oMXvF1PKYuFuPnCsls-23" style="endArrow=classic;html=1;rounded=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;curved=1;" target="PVLiLZPpXAe43ZwPXNBv-6" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="-1820" y="610" as="sourcePoint" />
+            <mxPoint x="-1770" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w36YYSiRPZHhnKW0-z49-3" connectable="0" parent="w36YYSiRPZHhnKW0-z49-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Запрос к ближайшему CDN" vertex="1">
+          <mxGeometry relative="1" x="-0.1908" as="geometry">
+            <mxPoint y="1" as="offset" />
           </mxGeometry>
         </mxCell>
       </root>
