@@ -1,35 +1,12 @@
-# pymongo-api
+# Сдача проектной работы 4 спринта
 
-## Как запустить
+## Репозиторий содержет
 
-Запускаем mongodb и приложение
+Все созданные директории: ***mongo-sharding, mongo-sharding-repl, sharding-repl-cache***.Файл ***readme*** прилагается.
 
-```shell
-docker compose up -d
-```
+### Директория diagrams
 
-Заполняем mongodb данными
+Файл [*draw.io*](https://github.com/dmi-viktor/architecture-black_friday/blob/sandbox/diagrams/task6.drawio) с итоговой схемой, которая получилась после решения заданий 1, 5 и 6.   
 
-```shell
-./scripts/mongo-init.sh
-```
 
-## Как проверить
-
-### Если вы запускаете проект на локальной машине
-
-Откройте в браузере http://localhost:8080
-
-### Если вы запускаете проект на предоставленной виртуальной машине
-
-Узнать белый ip виртуальной машины
-
-```shell
-curl --silent http://ifconfig.me
-```
-
-Откройте в браузере http://<ip виртуальной машины>:8080
-
-## Доступные эндпоинты
-
-Список доступных эндпоинтов, swagger http://<ip виртуальной машины>:8080/docs
+ 

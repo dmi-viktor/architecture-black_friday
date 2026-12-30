@@ -1,0 +1,148 @@
+name: mongo-sharding
+
+services:
+
+  # ==================== Сервер конфигурации ====================
+  configSrv:
+    container_name: configSrv                     # фиксированное имя контейнера
+    image: dh-mirror.gitverse.ru/mongo:latest     # образ mongo из зеркала
+    restart: always                               # сам перезапускается при сбое
+    command:
+      [
+        # --configsvr — запуск в режиме сервера конфигурации
+        "--configsvr",
+        "--replSet",
+        # имя реплика-сета конфиг-сервера (mongos обращается к нему по этому имени)
+        "config_server",
+        "--port",
+        # стандартный порт для типа config server
+        "27017",
+        # слушать подключения со всех интерфейсов
+        "--bind_ip_all"
+      ]
+    volumes:
+      - configSrv_data_container:/data/db         # данные переживают пересоздание контейнера
+    healthcheck:
+      # при первом старте инициализируем реплика-сет конфиг-сервера,
+      # дальше просто проверяем живость: ping должен вернуть ok
+      test: >-
+        mongosh --port 27017 --quiet --eval
+        'try { rs.status() }
+         catch (e) { rs.initiate({ _id: "config_server", configsvr: true,
+         members: [{ _id: 0, host: "configSrv:27017" }] }) };
+         db.adminCommand({ ping: 1 }).ok || process.exit(1)'
+      interval: 5s                                # проверять каждые 5 секунд
+      timeout: 5s                                 # максимум на одну попытку
+      retries: 10                                 # до 10 неуспешных попыток подряд
+      start_period: 10s                           # даём 10 с на прогрев без штрафов
+
+  # ==================== Роутер mongos ====================
+  mongos_router:
+    container_name: mongos_router
+    image: dh-mirror.gitverse.ru/mongo:latest
+    restart: always
+    ports:
+      # проброс порта наружу для удобной проверки роутера с хоста
+      - "27020:27020"
+    command:
+      [
+        # mongos — обычный бинарник mongo в режиме роутера
+        "mongos",
+        "--configdb",
+        # где искать сервер конфигурации: реплика-сет/хост:порт
+        "config_server/configSrv:27017",
+        "--bind_ip_all",
+        "--port",
+        # порт роутера, к нему будет подключаться приложение
+        "27020"
+      ]
+    depends_on:
+      configSrv:
+        # стартуем только когда конфиг-сервер реально отвечает
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "mongosh", "--port", "27020", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s                           # роутеру нужно больше времени на коннект к конфигу
+
+  # ==================== Шард 1 ====================
+  shard1:
+    container_name: shard1
+    image: dh-mirror.gitverse.ru/mongo:latest
+    restart: always
+    command:
+      [
+        # --shardsvr — запуск в режиме шарда кластера
+        "--shardsvr",
+        "--replSet",
+        # имя реплика-сета первого шарда
+        "shard1",
+        "--bind_ip_all",
+        "--port",
+        # порт шарда 1
+        "27018"
+      ]
+    volumes:
+      - shard1_data_container:/data/db
+    depends_on:
+      # конфиг-сервер должен существовать, но готовности ждать не обязательно:
+      # шарды регистрируются в кластере уже после старта
+      - configSrv
+    healthcheck:
+      test: ["CMD", "mongosh", "--port", "27018", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ==================== Шард 2 ====================
+  shard2:
+    container_name: shard2
+    image: dh-mirror.gitverse.ru/mongo:latest
+    restart: always
+    command:
+      [
+        # --shardsvr — запуск в режиме шарда кластера
+        "--shardsvr",
+        "--replSet",
+        # имя реплика-сета второго шарда
+        "shard2",
+        "--bind_ip_all",
+        "--port",
+        # порт шарда 2
+        "27019"
+      ]
+    volumes:
+      - shard2_data_container:/data/db
+    depends_on:
+      - configSrv
+    healthcheck:
+      test: ["CMD", "mongosh", "--port", "27019", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ==================== Приложение ====================
+  pymongo_api:
+    container_name: pymongo_api
+    build:
+      context: api_app
+      dockerfile: Dockerfile
+    depends_on:
+      mongos_router:
+        # стартуем только когда роутер отвечает на запросы
+        condition: service_healthy
+    ports:
+      - 8080:8080
+    environment:
+      # приложение ходит через роутер, напрямую в шарды не заходит
+      MONGODB_URL: "mongodb://mongos_router:27020"
+      MONGODB_DATABASE_NAME: "somedb"
+
+volumes:
+  configSrv_data_container:
+  shard1_data_container:
+  shard2_data_container:
